@@ -1,0 +1,103 @@
+package jade;
+
+import static org.lwjgl.glfw.GLFW.GLFW_PRESS;
+import static org.lwjgl.glfw.GLFW.GLFW_RELEASE;
+
+public class MouseListener {
+    private static MouseListener instance;
+    private double scrollX, scrollY;
+    private double xPos, yPos, lastY, lastX;
+    private boolean mouseButtonPressed[] = new boolean[3];
+    private boolean isDragging;
+
+    private MouseListener() {
+        this.scrollX = 0.0;
+        this.scrollY = 0.0;
+        this.xPos = 0.0;
+        this.yPos = 0.0;
+        this.lastX = 0.0;
+        this.lastY = 0.0;
+    }
+
+
+    public static MouseListener get() {
+        if (MouseListener.instance == null) {
+            MouseListener.instance = new MouseListener();
+        }
+        return MouseListener.instance;
+    }
+
+    public static void mousePosCallback(long window, double xPos, double yPos) {
+        MouseListener mouseInstance = MouseListener.get();
+        mouseInstance.lastX = mouseInstance.xPos;
+        mouseInstance.lastY = mouseInstance.yPos;
+        mouseInstance.xPos = xPos;
+        mouseInstance.yPos = yPos;
+        mouseInstance.isDragging = mouseInstance.mouseButtonPressed[0] || mouseInstance.mouseButtonPressed[1] || mouseInstance.mouseButtonPressed[2];
+    }
+
+    public static void mouseButtonCallback(long window, int button, int action, int mods) {
+        MouseListener mouseListener = MouseListener.get();
+        if (action == GLFW_PRESS) {
+            if (button < mouseListener.mouseButtonPressed.length) {
+                mouseListener.mouseButtonPressed[button] = true;
+            }
+        } else if (action == GLFW_RELEASE) {
+            if (button < mouseListener.mouseButtonPressed.length) {
+                mouseListener.mouseButtonPressed[button] = false;
+                mouseListener.isDragging = false;
+            }
+        }
+    }
+
+
+    public static void mouseScrollCallback(long window, double xOffset, double yOffset) {
+        MouseListener mouseListener = MouseListener.get();
+        mouseListener.scrollX = xOffset;
+        mouseListener.scrollY = yOffset;
+    }
+
+    public static void endFrame() {
+        MouseListener mouseListener = MouseListener.get();
+        mouseListener.scrollX = 0;
+        mouseListener.scrollY = 0;
+        mouseListener.lastX = mouseListener.xPos;
+        mouseListener.lastY = mouseListener.yPos;
+    }
+
+    public static float getX() {
+        return (float) get().xPos;
+    }
+
+    public static float getY() {
+        return (float) get().yPos;
+    }
+
+    public static float getDx() {
+        return (float) (get().lastX - get().xPos);
+    }
+
+    public static float getDy() {
+        return (float) (get().lastY - get().yPos);
+    }
+
+    public static float getScrollY() {
+        return (float) get().scrollY;
+    }
+
+    public static float getScrollX() {
+        return (float) get().scrollX;
+    }
+
+    public static boolean isDragging() {
+        return get().isDragging;
+    }
+
+    public static boolean mouseButtonDown(int button) {
+        if (button < get().mouseButtonPressed.length) {
+            return get().mouseButtonPressed[button];
+        }
+        return false;
+    }
+
+}
