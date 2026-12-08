@@ -1,4 +1,4 @@
-#type gl_Vertex
+#type vertex
 #version 330 core
 
 layout (location=0) in vec3 aPos;
@@ -14,10 +14,10 @@ void main(){
 #type fragment
 #version 330 core
 
-in vec4 Color;
+in vec4 fColor;
 
 out vec4 color;
 
 void main(){
-    color=Color;
+    color=fColor;
 }
