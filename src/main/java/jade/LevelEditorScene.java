@@ -3,6 +3,7 @@ package jade;
 import org.joml.Vector2f;
 import org.lwjgl.BufferUtils;
 import renderer.Shader;
+import renderer.Texture;
 import util.Time;
 
 import java.nio.FloatBuffer;
@@ -14,11 +15,11 @@ import static org.lwjgl.opengl.GL30.glGenVertexArrays;
 
 public class LevelEditorScene extends Scene {
     private float[] vertexArray = {
-            // position               // color
-            100.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f,     // Bottom right
-            100.5f, 100.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f,     // Top right
-            0.5f, 100.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f,     // Top left
-            0.5f, 0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f,     // Bottom left
+            // position               // color              //UV Coordinates
+            100.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1, 1,// Bottom right
+            100.5f, 100.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1, 0, // Top right
+            0.5f, 100.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0, 0,// Top left
+            0.5f, 0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0, 1// Bottom left
     };
 
 
@@ -38,6 +39,8 @@ public class LevelEditorScene extends Scene {
 
     private int vaoID, vboID, eboID;
     private Shader defaultShader;
+    private Texture testTexture;
+
 
     public LevelEditorScene() {
 
@@ -49,6 +52,7 @@ public class LevelEditorScene extends Scene {
         // Compile and link shaders
         defaultShader = new Shader("assets/shaders/default.glsl");
         defaultShader.compile();
+        this.testTexture = new Texture("assets/images/testImage.png");
         /*
             Generate VAO, VBO, and EBO buffer objects, and send to GPU
          */
@@ -76,15 +80,17 @@ public class LevelEditorScene extends Scene {
         // Add the vertex attribute pointers
         int positionSize = 3;
         int colorSize = 4;
-        int floatSizeBytes = 4;
+        int uvSize = 2;
 
-        int vertexSizeBytes = (positionSize + colorSize) * floatSizeBytes;
+        int vertexSizeBytes = (positionSize + colorSize + uvSize) * Float.BYTES;
         glVertexAttribPointer(0, positionSize, GL_FLOAT, false, vertexSizeBytes, 0);
         glEnableVertexAttribArray(0);
 
-        glVertexAttribPointer(1, colorSize, GL_FLOAT, false, vertexSizeBytes, positionSize * floatSizeBytes);
+        glVertexAttribPointer(1, colorSize, GL_FLOAT, false, vertexSizeBytes, positionSize * Float.BYTES);
         glEnableVertexAttribArray(1);
 
+        glVertexAttribPointer(2, uvSize, GL_FLOAT, false, vertexSizeBytes, (positionSize + colorSize) * Float.BYTES);
+        glEnableVertexAttribArray(2);
     }
 
     @Override
@@ -92,6 +98,12 @@ public class LevelEditorScene extends Scene {
 //        camera.position.x -= dt * 50.0f;
 //        camera.position.y -= dt * 20.0f;
         defaultShader.use();
+
+//        upload texture to shader
+        defaultShader.uploadTexture("TEX_SAMPLER", 0);
+        glActiveTexture(GL_TEXTURE0);
+        testTexture.bind();
+
         defaultShader.uploadMat4f("uProjection", camera.getProjectionMatrix());
         defaultShader.uploadMat4f("uView", camera.getViewMatrix());
         defaultShader.uploadFloat("uTime", Time.getTime());
